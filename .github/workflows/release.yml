@@ -92,20 +92,30 @@ jobs:
           fi
           {
             cat "$notes"
-            printf '\n---\n\n'
-            printf '### Pre-packaged AX8860P Models (Hugging Face)\n\n'
-            printf '- **ASR**: https://huggingface.co/AXERA-TECH/Qwen3-ASR-1.7B-AX8860-llama.cpp\n'
-            printf '- **LLM (256K)**: https://huggingface.co/AXERA-TECH/Qwen3.6-35B-A3B-AX8860-llama.cpp\n'
-            printf '- **TTS**: https://huggingface.co/AXERA-TECH/VoxCPM2-AX8860-llama.cpp\n\n'
-            printf '### Quick Board Install\n\n'
-            printf '```bash\ntar -xzf ax-voice-assistant-%s.tar.gz\ncd ax-voice-assistant-%s\npython3 -m venv .venv && .venv/bin/pip install -r requirements.txt\nbash deploy/install-board.sh\n```\n\n' \
-              "$version" "$version"
+            cat <<EOF
+
+---
+
+### Pre-packaged AX8860P Models (Hugging Face)
+
+- **ASR**: https://huggingface.co/AXERA-TECH/Qwen3-ASR-1.7B-AX8860-llama.cpp
+- **LLM (256K)**: https://huggingface.co/AXERA-TECH/Qwen3.6-35B-A3B-AX8860-llama.cpp
+- **TTS**: https://huggingface.co/AXERA-TECH/VoxCPM2-AX8860-llama.cpp
+
+### Quick Board Install
+
+\`\`\`bash
+tar -xzf ax-voice-assistant-${version}.tar.gz
+cd ax-voice-assistant-${version}
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+bash deploy/install-board.sh
+\`\`\`
+
+EOF
             if [ -n "$prev" ]; then
-              printf '**Full Changelog**: https://github.com/%s/compare/%s...%s\n' \
-                "$GITHUB_REPOSITORY" "$prev" "${GITHUB_REF_NAME}"
+              echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${prev}...${GITHUB_REF_NAME}"
             else
-              printf '**Commits**: https://github.com/%s/commits/%s\n' \
-                "$GITHUB_REPOSITORY" "${GITHUB_REF_NAME}"
+              echo "**Commits**: https://github.com/${GITHUB_REPOSITORY}/commits/${GITHUB_REF_NAME}"
             fi
           } > release-notes.md
           cat release-notes.md
