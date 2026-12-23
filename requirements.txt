@@ -1,0 +1,8 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+websockets>=13
+requests>=2.31
+numpy>=1.26
+scipy>=1.11
+soundfile>=0.12
+silero-vad>=5.1

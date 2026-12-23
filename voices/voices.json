@@ -1,0 +1,20 @@
+{
+  "female": {
+    "id": "female",
+    "label": "女声 · 温柔助手",
+    "file": "zh_female.wav",
+    "caption": "温润明亮青年女声（标准普通话）",
+    "duration_s": 2.4,
+    "ref_text": "全程不联网，数据不出这台机器。",
+    "use_ref_text": true
+  },
+  "male": {
+    "id": "male",
+    "label": "男声 · 沉稳播音",
+    "file": "zh_male.wav",
+    "caption": "沉稳清晰播音男声（标准普通话）",
+    "duration_s": 3.06,
+    "ref_text": "全程不联网，数据不出这台机器。",
+    "use_ref_text": true
+  }
+}

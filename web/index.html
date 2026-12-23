@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AX 智能语音助手 · AX8860 全离线端侧实时语音交互</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">AX</div>
+  <div class="title">
+    <h1>AX 智能语音助手</h1>
+    <small>全离线端侧实时语音智能体 · Silero VAD · Qwen3-ASR · Qwen3.6-35B · VoxCPM2</small>
+  </div>
+
+  <div class="header-controls">
+    <div class="seg-group" role="group" aria-label="音色选择" title="切换 VoxCPM2 播报音色">
+      <button type="button" class="seg-btn active" id="voiceFemaleBtn" data-voice="female">女声</button>
+      <button type="button" class="seg-btn" id="voiceMaleBtn" data-voice="male">男声</button>
+    </div>
+    <div class="seg-group" role="group" aria-label="对话模式" title="切换免唤醒连续对话 / 唤醒词模式">
+      <button type="button" class="seg-btn active" id="modeContinuousBtn" data-wake="0">免唤醒连续</button>
+      <button type="button" class="seg-btn" id="modeWakeBtn" data-wake="1">小爱同学唤醒</button>
+    </div>
+  </div>
+
+  <div class="header-status">
+    <span class="chip" id="vadChip"><i class="dot"></i>VAD</span>
+    <span class="chip" id="asrChip"><i class="dot"></i>ASR</span>
+    <span class="chip" id="llmChip"><i class="dot"></i>35B</span>
+    <span class="chip" id="ttsChip"><i class="dot"></i>TTS</span>
+    <span class="chip hw-chip" id="hwChip" title="AX8860P 实时资源">CMM — · —°C</span>
+    <span class="status-text" id="connStatus">连接中…</span>
+  </div>
+</header>
+
+<section class="pipeline" aria-label="Voice Pipeline">
+  <div class="pipe-heading">
+    <b>端到端实时链路</b>
+    <small id="pipeDetail">全离线运行于 AX8860 NPU</small>
+  </div>
+  <div class="pipe-row">
+    <div class="node" id="nodeVad"><b>监听</b><span>silero vad</span></div>
+    <div class="wire" id="wire1"><i></i><em></em></div>
+    <div class="node" id="nodeAsr"><b>识别</b><span>qwen3-asr</span></div>
+    <div class="wire" id="wire2"><i></i><em></em></div>
+    <div class="node" id="nodeLlm"><b>思考</b><span>qwen3.6-35b</span></div>
+    <div class="wire" id="wire3"><i></i><em></em></div>
+    <div class="node" id="nodeTool"><b>管家</b><span>smart home</span></div>
+    <div class="wire" id="wire4"><i></i><em></em></div>
+    <div class="node" id="nodeTts"><b>播报</b><span>voxcpm2</span></div>
+  </div>
+  <div class="pipe-kpi" id="pipeKpi">
+    <span>首音 TTFA</span>
+    <strong id="kpiTtfa">—</strong>
+  </div>
+</section>
+
+<main class="workspace">
+  <!-- LEFT: Real-time Voice & Conversation -->
+  <section class="panel voice-panel">
+    <div class="panel-head">
+      <div>
+        <b>实时语音对话</b>
+        <small id="sessionMeta">免唤醒模式 · 女声 · 支持随时打断</small>
+      </div>
+      <div class="actions">
+        <button type="button" id="interruptBtn" class="danger" disabled>打断</button>
+        <button type="button" id="clearChatBtn" class="ghost">清空</button>
+      </div>
+    </div>
+
+    <div class="orb-deck" id="orbDeck" data-state="idle">
+      <div class="orb-wrap">
+        <div class="orb-ring r1"></div>
+        <div class="orb-ring r2"></div>
+        <button type="button" class="orb" id="orbBtn" title="点击开启或停止麦克风">
+          <span class="orb-core" id="orbIcon">🎙</span>
+        </button>
+      </div>
+      <div class="orb-info">
+        <div class="orb-state-row">
+          <span class="state-badge" id="stateBadge">待命</span>
+          <span class="awake-badge hidden" id="awakeBadge">已唤醒</span>
+          <span class="orb-detail" id="orbDetail">点击“开启麦克风”开始全双工对话，或直接在下方发消息</span>
+        </div>
+        <div class="meter-row">
+          <span class="meter-label">输入</span>
+          <div class="level-bar"><i id="inLevel"></i></div>
+          <span class="meter-label">播报</span>
+          <div class="level-bar out"><i id="outLevel"></i></div>
+        </div>
+        <div class="mic-actions">
+          <button type="button" id="micToggleBtn" class="primary">开启麦克风</button>
+          <button type="button" id="pttBtn" class="ghost" disabled title="按住说话，松开立即发送">按住说话</button>
+          <span class="standby-whisper" id="standbyWhisper"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-list" id="chatList">
+      <div class="empty-chat" id="emptyChat">
+        <div class="empty-logo">AX</div>
+        <p>你好，我是运行在 <b>AX8860</b> 端侧芯片上的全离线智能语音助手。</p>
+        <p class="hint">你可以直接语音控制右侧全屋设备，或和我自由闲聊问答、听长篇故事；播报时随时开口即可打断。</p>
+      </div>
+    </div>
+
+    <div class="quick-prompts" id="quickPrompts">
+      <button type="button" class="quick-chip" data-text="小爱同学，我回家了">🏠 我回家了</button>
+      <button type="button" class="quick-chip" data-text="把客厅空调打开调到24度，再把客厅灯调成暖光亮度40%">❄️ 空调24°+暖光</button>
+      <button type="button" class="quick-chip" data-text="开启影院模式">🎬 影院模式</button>
+      <button type="button" class="quick-chip" data-text="提醒我明天上午十点给客户演示新产品">⏰ 设演示提醒</button>
+      <button type="button" class="quick-chip" data-text="现在家里各设备状态怎么样？">📊 查询全屋状态</button>
+      <button type="button" class="quick-chip" data-text="为什么天空是蓝色的？用两句话通俗解释">💬 百科闲聊</button>
+      <button type="button" class="quick-chip" data-text="给我讲一个300字左右温馨有趣的太空小猫睡前故事">📖 睡前长故事</button>
+    </div>
+
+    <form class="composer" id="textForm">
+      <input type="text" id="textInput" placeholder="输入文字指令或闲聊内容（回车发送，同样触发语音播报与家居联动）…" autocomplete="off">
+      <button type="submit" id="sendTextBtn" class="primary">发送</button>
+    </form>
+  </section>
+
+  <!-- RIGHT: Smart Home Sandbox + Logs + AX8860 Device Monitor -->
+  <section class="panel home-panel">
+    <div class="panel-head">
+      <div class="right-tabs" role="tablist">
+        <button type="button" class="tab active" id="tabHome" role="tab">全屋智能沙盘</button>
+        <button type="button" class="tab" id="tabEvents" role="tab">管家日志 <span class="badge" id="eventCount">0</span></button>
+        <button type="button" class="tab" id="tabDevice" role="tab">8860 设备监控</button>
+      </div>
+      <div class="actions">
+        <span class="env-pill" id="envPill">室内 25.4°C · 46%</span>
+        <button type="button" id="resetHomeBtn" class="ghost">重置家居</button>
+      </div>
+    </div>
+
+    <!-- Tab 1: Smart Home Sandbox -->
+    <div class="tab-view active" id="viewHome">
+      <div class="scenes-bar" id="scenesBar"></div>
+
+      <div class="devices-grid" id="devicesGrid"></div>
+
+      <div class="reminders-box">
+        <div class="box-head">
+          <b>闹钟与日程提醒</b>
+          <small id="reminderCount">1 项</small>
+        </div>
+        <div class="reminders-list" id="remindersList"></div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Tool Execution Log -->
+    <div class="tab-view" id="viewEvents">
+      <div class="events-list" id="eventsList">
+        <div class="empty-small">暂无设备控制记录，说出指令后将实时显示工具调用轨迹。</div>
+      </div>
+    </div>
+
+    <!-- Tab 3: AX8860 Board Telemetry -->
+    <div class="tab-view" id="viewDevice">
+      <div class="device-grid" id="deviceGrid">
+        <div class="empty-small">读取 AX8860 板端监控数据中…</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

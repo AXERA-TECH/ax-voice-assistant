@@ -1,0 +1,340 @@
+{
+  "board": "AX8860P",
+  "tests": {
+    "voice_female_multi_device": {
+      "passed": true,
+      "transcript": "把客厅空调打开，调到二十四度，再把客厅灯调成暖光。",
+      "reply": "好的，客厅空调已开启，温度设为24度，客厅主灯也调成了暖光。",
+      "metrics": {
+        "type": "turn_metrics",
+        "turn_id": 1,
+        "asr_ms": 402.1,
+        "llm_ttft_ms": 440.9,
+        "llm_ms": 2621.7,
+        "llm_tps": 57.6,
+        "llm_cache_n": 1542,
+        "tool_ms": 6.4,
+        "tool_count": 2,
+        "tts_first_ms": 544.5,
+        "ttfa_ms": 3442.8,
+        "audio_s": 6.88,
+        "total_ms": 5340.5,
+        "voice": "female"
+      },
+      "audio": {
+        "dur_s": 6.88,
+        "rms": 0.0663,
+        "peak": 0.4276,
+        "clip_pct": 0.0
+      }
+    },
+    "voice_male_cinema_scene": {
+      "passed": true,
+      "transcript": "开启影院模式。",
+      "reply": "好的，影院模式已开启，窗帘拉上，灯光调暗，电视打开，音量50。",
+      "metrics": {
+        "type": "turn_metrics",
+        "turn_id": 2,
+        "asr_ms": 191.8,
+        "llm_ttft_ms": 402.0,
+        "llm_ms": 1501.0,
+        "llm_tps": 59.3,
+        "llm_cache_n": 1739,
+        "tool_ms": 2.6,
+        "tool_count": 1,
+        "tts_first_ms": 575.9,
+        "ttfa_ms": 2153.7,
+        "audio_s": 6.88,
+        "total_ms": 4093.2,
+        "voice": "male"
+      },
+      "audio": {
+        "dur_s": 6.88,
+        "rms": 0.0828,
+        "peak": 0.9848,
+        "clip_pct": 0.0
+      }
+    },
+    "voice_casual_chat": {
+      "passed": true,
+      "transcript": "为什么天空是蓝色的？用两句话通俗解释一下。",
+      "reply": "天空是蓝色的，是因为太阳光里的蓝光波长比较短，容易被空气分子散射到四面八方。所以我们抬头看天，就感觉到处都是蓝色的光。",
+      "metrics": {
+        "type": "turn_metrics",
+        "turn_id": 3,
+        "asr_ms": 321.2,
+        "llm_ttft_ms": 294.8,
+        "llm_ms": 815.6,
+        "llm_tps": 59.6,
+        "llm_cache_n": 1828,
+        "tool_ms": 0.0,
+        "tool_count": 0,
+        "tts_first_ms": 753.5,
+        "ttfa_ms": 1604.9,
+        "audio_s": 10.08,
+        "total_ms": 4428.2,
+        "voice": "male"
+      },
+      "audio": {
+        "dur_s": 10.08,
+        "rms": 0.0935,
+        "peak": 0.9533,
+        "clip_pct": 0.0
+      }
+    },
+    "wake_word_suite": {
+      "passed": true,
+      "subtests": "5/5"
+    },
+    "barge_in": {
+      "passed": true,
+      "barge_triggered": true,
+      "study_lamp": {
+        "id": "study_lamp",
+        "name": "书房台灯",
+        "room": "书房",
+        "kind": "light",
+        "on": true,
+        "brightness": 90,
+        "color_temp": "cool"
+      }
+    },
+    "soak_10turns": {
+      "passed": true,
+      "avg_ttfa_ms": 2435.9,
+      "avg_llm_tps": 57.9,
+      "turns": [
+        {
+          "turn": 1,
+          "voice": "female",
+          "prompt": "提醒我明天上午十点给客户演示新产品",
+          "reply": "已设置提醒，明天上午十点提醒你给客户演示新产品。",
+          "llm_ms": 1757.3,
+          "llm_tps": 45.0,
+          "tts_first_ms": 441.5,
+          "ttfa_ms": 2190.0,
+          "audio_s": 4.8,
+          "tools": 1
+        },
+        {
+          "turn": 2,
+          "voice": "male",
+          "prompt": "把客厅窗帘拉上一半",
+          "reply": "好的，客厅窗帘已拉上一半，现在开合比例是百分之50。",
+          "llm_ms": 1684.3,
+          "llm_tps": 59.4,
+          "tts_first_ms": 493.0,
+          "ttfa_ms": 2168.3,
+          "audio_s": 5.76,
+          "tools": 1
+        },
+        {
+          "turn": 3,
+          "voice": "female",
+          "prompt": "打开加湿器，湿度设到百分之六十",
+          "reply": "好的，加湿器已打开，目标湿度设为百分之60，当前湿度是百分之46。",
+          "llm_ms": 2563.5,
+          "llm_tps": 67.9,
+          "tts_first_ms": 541.5,
+          "ttfa_ms": 2988.5,
+          "audio_s": 7.68,
+          "tools": 1
+        },
+        {
+          "turn": 4,
+          "voice": "male",
+          "prompt": "让扫地机器人开始清扫",
+          "reply": "好的，扫地机器人已开始清扫，电量百分之九十六，标准模式。",
+          "llm_ms": 2691.3,
+          "llm_tps": 51.0,
+          "tts_first_ms": 527.4,
+          "ttfa_ms": 3163.1,
+          "audio_s": 5.44,
+          "tools": 1
+        },
+        {
+          "turn": 5,
+          "voice": "female",
+          "prompt": "现在家里哪些设备开着？",
+          "reply": "目前家里开着的设备有：客厅主灯、客厅空调、客厅电视、卧室空调、书房台灯、扫地机器人在清扫、加湿器在工作。室内温度25点4度，湿度百分之46。",
+          "llm_ms": 1973.8,
+          "llm_tps": 62.1,
+          "tts_first_ms": 962.9,
+          "ttfa_ms": 2391.4,
+          "audio_s": 16.96,
+          "tools": 1
+        },
+        {
+          "turn": 6,
+          "voice": "male",
+          "prompt": "给小朋友解释一下彩虹是怎么形成的",
+          "reply": "彩虹是太阳公公的光穿过小水滴时，被分成七种颜色，就像变魔术一样，就形成了彩虹。",
+          "llm_ms": 899.0,
+          "llm_tps": 44.8,
+          "tts_first_ms": 625.8,
+          "ttfa_ms": 1371.5,
+          "audio_s": 8.32,
+          "tools": 0
+        },
+        {
+          "turn": 7,
+          "voice": "female",
+          "prompt": "把卧室灯打开，暖光亮度百分之三十",
+          "reply": "好的，卧室灯已打开，暖光，亮度百分之三十。",
+          "llm_ms": 1915.3,
+          "llm_tps": 77.3,
+          "tts_first_ms": 418.4,
+          "ttfa_ms": 2337.3,
+          "audio_s": 4.32,
+          "tools": 1
+        },
+        {
+          "turn": 8,
+          "voice": "male",
+          "prompt": "开启办公模式",
+          "reply": "已开启办公模式，书房台灯亮着冷白光，客厅电视已关闭，加湿器已开启。",
+          "llm_ms": 4100.6,
+          "llm_tps": 57.9,
+          "tts_first_ms": 619.9,
+          "ttfa_ms": 4556.2,
+          "audio_s": 6.88,
+          "tools": 1
+        },
+        {
+          "turn": 9,
+          "voice": "female",
+          "prompt": "查看一下我的提醒列表",
+          "reply": "你有两个提醒：明天上午十点给客户演示新产品，还有明天九点半的产品评审会。",
+          "llm_ms": 1520.4,
+          "llm_tps": 60.4,
+          "tts_first_ms": 564.6,
+          "ttfa_ms": 1943.2,
+          "audio_s": 7.36,
+          "tools": 1
+        },
+        {
+          "turn": 10,
+          "voice": "male",
+          "prompt": "讲一个简短有趣的科技小知识",
+          "reply": "你知道吗，手机里的芯片其实只有指甲盖那么大，却能装下上百亿个零件，就像一座超级迷你城市！",
+          "llm_ms": 784.0,
+          "llm_tps": 53.4,
+          "tts_first_ms": 696.4,
+          "ttfa_ms": 1250.0,
+          "audio_s": 7.84,
+          "tools": 0
+        }
+      ]
+    }
+  },
+  "health_start": {
+    "status": "ok",
+    "version": "0.1.0",
+    "ok": true,
+    "warmed_up": true,
+    "services": {
+      "asr": {
+        "name": "Qwen3-ASR-1.7B",
+        "ok": true,
+        "status": 200,
+        "endpoint": "http://127.0.0.1:18081"
+      },
+      "llm": {
+        "name": "Qwen3.6-35B-A3B",
+        "ok": true,
+        "status": 200,
+        "endpoint": "http://127.0.0.1:18082"
+      },
+      "tts": {
+        "name": "VoxCPM2",
+        "ok": true,
+        "status": 200,
+        "endpoint": "http://127.0.0.1:18083"
+      }
+    },
+    "voices": [
+      {
+        "id": "female",
+        "label": "女声 · 小爱温柔",
+        "caption": "温润明亮青年女声（标准普通话）",
+        "has_reference": true
+      },
+      {
+        "id": "male",
+        "label": "男声 · 沉稳管家",
+        "caption": "沉稳清晰播音男声（标准普通话）",
+        "has_reference": true
+      }
+    ],
+    "device": {
+      "available": true,
+      "cmm_used_gb": 28.65,
+      "cmm_total_gb": 48.0,
+      "os_avail_gb": 8.98,
+      "os_total_gb": 15.65,
+      "ddr_bw_gbps": 107.313,
+      "npu_temp_c": 36.8,
+      "load": {
+        "1": 18.7,
+        "5": 18.47,
+        "15": 18.47
+      },
+      "chip": "AX8860P_CHIP"
+    }
+  },
+  "health_end": {
+    "status": "ok",
+    "version": "0.1.0",
+    "ok": true,
+    "warmed_up": true,
+    "services": {
+      "asr": {
+        "name": "Qwen3-ASR-1.7B",
+        "ok": true,
+        "status": 200,
+        "endpoint": "http://127.0.0.1:18081"
+      },
+      "llm": {
+        "name": "Qwen3.6-35B-A3B",
+        "ok": true,
+        "status": 200,
+        "endpoint": "http://127.0.0.1:18082"
+      },
+      "tts": {
+        "name": "VoxCPM2",
+        "ok": true,
+        "status": 200,
+        "endpoint": "http://127.0.0.1:18083"
+      }
+    },
+    "voices": [
+      {
+        "id": "female",
+        "label": "女声 · 小爱温柔",
+        "caption": "温润明亮青年女声（标准普通话）",
+        "has_reference": true
+      },
+      {
+        "id": "male",
+        "label": "男声 · 沉稳管家",
+        "caption": "沉稳清晰播音男声（标准普通话）",
+        "has_reference": true
+      }
+    ],
+    "device": {
+      "available": true,
+      "cmm_used_gb": 28.65,
+      "cmm_total_gb": 48.0,
+      "os_avail_gb": 7.58,
+      "os_total_gb": 15.65,
+      "ddr_bw_gbps": 105.65,
+      "npu_temp_c": 41.3,
+      "load": {
+        "1": 18.73,
+        "5": 18.59,
+        "15": 18.52
+      },
+      "chip": "AX8860P_CHIP"
+    }
+  }
+}

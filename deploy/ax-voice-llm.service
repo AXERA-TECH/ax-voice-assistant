@@ -1,0 +1,22 @@
+[Unit]
+Description=AX Voice Assistant LLM - Qwen3.6-35B-A3B 256K (AX8860, :18082)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/models/Qwen3.6-35B-A3B-AX8860-llama.cpp
+Environment=LD_LIBRARY_PATH=/opt/lib:/soc/lib
+Environment=GGML_AXERA_KERNEL_DIR=/opt/models/Qwen3.6-35B-A3B-AX8860-llama.cpp/kernels
+ExecStart=/opt/models/Qwen3.6-35B-A3B-AX8860-llama.cpp/bin/llama-server \
+  -m /opt/models/Qwen3.6-35B-A3B-AX8860-llama.cpp/qwen3.6-35b-a3b-nvfp4.gguf \
+  -ngl 99 -b 4096 -ub 4096 -c 262144 -np 1 -ctxcp 4 --cache-ram 2048 \
+  --jinja --chat-template-file /opt/models/Qwen3.6-35B-A3B-AX8860-llama.cpp/chat_template.jinja \
+  --reasoning off \
+  --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-sampling greedy \
+  --host 0.0.0.0 --port 18082
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target
