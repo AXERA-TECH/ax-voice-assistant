@@ -1,0 +1,128 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Verify, package, and publish GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache pip downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-py311-${{ hashFiles('requirements.txt', 'requirements-dev.txt', '.github/workflows/release.yml') }}
+          restore-keys: |
+            ${{ runner.os }}-pip-py311-
+
+      - name: Install lightweight test dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install \
+            "fastapi>=0.115" \
+            "uvicorn[standard]>=0.30" \
+            "websockets>=13" \
+            "requests>=2.31" \
+            "numpy>=1.26" \
+            "scipy>=1.11" \
+            "soundfile>=0.12" \
+            "httpx>=0.27" \
+            "pytest>=8.0"
+
+      - name: Verify tag matches VERSION, pyproject.toml, and tests
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          tag="${GITHUB_REF_NAME}"
+          if [ "v${version}" != "${tag}" ]; then
+            echo "::error::tag ${tag} does not match VERSION ${version}"
+            exit 1
+          fi
+          bash -n deploy/install-board.sh scripts/package.sh
+          python -m compileall -q app tests scripts
+          node --check web/app.js
+          node --check web/pcm-worklet.js
+          python -m pytest -v
+
+      - name: Build release archive and SHA256
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          ./scripts/package.sh
+          cd dist
+          sha256sum "ax-voice-assistant-${version}.tar.gz" > "ax-voice-assistant-${version}.tar.gz.sha256"
+          cat "ax-voice-assistant-${version}.tar.gz.sha256"
+
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          prev="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
+          prev_version="${prev#v}"
+          notes="$(mktemp)"
+          awk -v v="$version" -v p="$prev_version" '
+            /^## \[/ {
+              if (p != "" && index($0, "## [" p "]") == 1) exit
+              if (index($0, "## [" v "]") == 1) found = 1
+            }
+            found { print }
+          ' CHANGELOG.md > "$notes"
+          if ! grep -q "## \[${version}\]" "$notes"; then
+            echo "::error::CHANGELOG.md has no entry for ${version}"
+            exit 1
+          fi
+          {
+            cat "$notes"
+            printf '\n---\n\n'
+            printf '### Pre-packaged AX8860P Models (Hugging Face)\n\n'
+            printf '- **ASR**: https://huggingface.co/AXERA-TECH/Qwen3-ASR-1.7B-AX8860-llama.cpp\n'
+            printf '- **LLM (256K)**: https://huggingface.co/AXERA-TECH/Qwen3.6-35B-A3B-AX8860-llama.cpp\n'
+            printf '- **TTS**: https://huggingface.co/AXERA-TECH/VoxCPM2-AX8860-llama.cpp\n\n'
+            printf '### Quick Board Install\n\n'
+            printf '```bash\ntar -xzf ax-voice-assistant-%s.tar.gz\ncd ax-voice-assistant-%s\npython3 -m venv .venv && .venv/bin/pip install -r requirements.txt\nbash deploy/install-board.sh\n```\n\n' \
+              "$version" "$version"
+            if [ -n "$prev" ]; then
+              printf '**Full Changelog**: https://github.com/%s/compare/%s...%s\n' \
+                "$GITHUB_REPOSITORY" "$prev" "${GITHUB_REF_NAME}"
+            else
+              printf '**Commits**: https://github.com/%s/commits/%s\n' \
+                "$GITHUB_REPOSITORY" "${GITHUB_REF_NAME}"
+            fi
+          } > release-notes.md
+          cat release-notes.md
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          version="$(tr -d '[:space:]' < VERSION)"
+          asset="dist/ax-voice-assistant-${version}.tar.gz"
+          checksum="dist/ax-voice-assistant-${version}.tar.gz.sha256"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes
+          fi
+          gh release create "$tag" "$asset" "$checksum" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "AX Voice Assistant ${tag}" \
+            --notes-file release-notes.md

@@ -6,4 +6,5 @@ venv/
 certs/*.pem
 data/
 *.egg-info/
+dist/
 .DS_Store

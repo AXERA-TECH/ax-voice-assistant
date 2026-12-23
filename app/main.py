@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -45,7 +46,9 @@ def create_app(
 ) -> FastAPI:
     active_cfg = cfg or settings
     active_engines = engines or EngineBundle(active_cfg)
-    active_home = home or SmartHomeState(state_file=active_cfg.root_dir / "data" / "home_state.json")
+    state_env = os.environ.get("AX_HOME_STATE_PATH")
+    state_path = Path(state_env) if state_env else active_cfg.root_dir / "data" / "home_state.json"
+    active_home = home or SmartHomeState(state_file=state_path)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):

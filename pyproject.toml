@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ax-voice-assistant"
-version = "0.2.0"
+version = "0.2.1"
 description = "Fully offline real-time voice assistant & smart home demo on AX8860 (Silero VAD + Qwen3-ASR + Qwen3.6-35B-A3B + VoxCPM2)"
 requires-python = ">=3.10"
 dependencies = [

@@ -1,5 +1,9 @@
 # AX Voice Assistant · AX 智能语音助手
 
+[![CI](https://github.com/AXERA-TECH/ax-voice-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/AXERA-TECH/ax-voice-assistant/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/AXERA-TECH/ax-voice-assistant)](https://github.com/AXERA-TECH/ax-voice-assistant/releases)
+[![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](LICENSE)
+
 **Fully offline, real-time end-to-end voice assistant & smart-home agent running 100% on a single AX8860P edge NPU.**
 
 运行在 **AX8860P** 端侧芯片上的全离线端到端实时语音智能助手示例，集成 **Silero VAD v6.3 + Qwen3-ASR-1.7B + Qwen3.6-35B-A3B (NVFP4, 256K 上下文) + VoxCPM2 (48 kHz 流式双音色 TTS)** 全链路本地推理，支持浏览器麦克风实时全双工对话、长语音流式播报、随时语音打断与智能家居沙盘联动，不依赖任何云端 API。
@@ -116,15 +120,22 @@ flowchart LR
 
 ## 快速部署与使用
 
-### 1. 准备板端模型与 Python 环境
+### 1. 获取 AX8860P 端侧模型（Hugging Face）与安装依赖
 
-在 AX8860P 开发板上准备以下三个官方 llama.cpp 模型包（默认推荐放在 `/opt/models/`，也可通过环境变量指定任意路径）：
-- `Qwen3-ASR-1.7B-AX8860-llama.cpp`（监听 `:18081`）
-- `Qwen3.6-35B-A3B-AX8860-llama.cpp`（监听 `:18082`，256K 上下文）
-- `VoxCPM2-AX8860-llama.cpp`（监听 `:18083`）
+在 AX8860P 开发板上从 Hugging Face 下载以下三个官方预编译 llama.cpp 模型包（默认推荐放在 `/opt/models/`，也可通过环境变量指定任意路径）：
+
+- **ASR（`:18081`）**：[AXERA-TECH/Qwen3-ASR-1.7B-AX8860-llama.cpp](https://huggingface.co/AXERA-TECH/Qwen3-ASR-1.7B-AX8860-llama.cpp)
+- **LLM（`:18082`，256K 上下文）**：[AXERA-TECH/Qwen3.6-35B-A3B-AX8860-llama.cpp](https://huggingface.co/AXERA-TECH/Qwen3.6-35B-A3B-AX8860-llama.cpp)
+- **TTS（`:18083`）**：[AXERA-TECH/VoxCPM2-AX8860-llama.cpp](https://huggingface.co/AXERA-TECH/VoxCPM2-AX8860-llama.cpp)
 
 ```bash
-# 1. 克隆项目到板端并安装 Python 依赖
+# 0. 从 Hugging Face 下载三套模型包到 /opt/models/
+mkdir -p /opt/models
+huggingface-cli download AXERA-TECH/Qwen3-ASR-1.7B-AX8860-llama.cpp --local-dir /opt/models/Qwen3-ASR-1.7B-AX8860-llama.cpp
+huggingface-cli download AXERA-TECH/Qwen3.6-35B-A3B-AX8860-llama.cpp --local-dir /opt/models/Qwen3.6-35B-A3B-AX8860-llama.cpp
+huggingface-cli download AXERA-TECH/VoxCPM2-AX8860-llama.cpp --local-dir /opt/models/VoxCPM2-AX8860-llama.cpp
+
+# 1. 下载 Release 包或克隆项目到板端并安装 Python 依赖
 git clone https://github.com/AXERA-TECH/ax-voice-assistant.git /opt/ax-voice-assistant
 cd /opt/ax-voice-assistant
 python3 -m venv .venv
@@ -156,8 +167,11 @@ bash /opt/ax-voice-assistant/deploy/install-board.sh
 
 ```text
 ax-voice-assistant/
-├── VERSION                             # 当前版本 (0.2.0)
+├── VERSION                             # 当前版本 (0.2.1)
 ├── LICENSE                             # MIT License
+├── THIRD_PARTY_NOTICES.md              # 第三方组件与模型许可声明
+├── CHANGELOG.md                        # 版本变更记录
+├── .github/workflows/                  # CI 自动化校验与 Release 自动打包发布
 ├── app/
 │   ├── config.py                       # 环境变量与 VAD/LLM/TTS 参数配置
 │   ├── engines.py                      # ASR / LLM (SSE+Tools) / VoxCPM2 流式客户端与 NPU 串行锁
@@ -172,6 +186,7 @@ ax-voice-assistant/
 ├── deploy/                             # AX8860P systemd 服务模板与 install-board.sh
 ├── tests/                              # 单元测试与 WebSocket 集成测试 (pytest)
 ├── scripts/
+│   ├── package.sh                      # Release 发布包构建脚本
 │   ├── test_e2e_board.py               # 真机全链路语音 E2E + 唤醒词 + 打断 + 10 轮测试
 │   ├── stress_100turns_board.py        # 256K 上下文 100 轮日常生活 + 长 TTS 压力测试
 │   └── capture_demo_media.py           # Playwright 自动化 UI 验证与截图/GIF 录制
@@ -227,7 +242,47 @@ python3 scripts/capture_demo_media.py https://<BOARD_IP>:8099/
 
 ---
 
+## 关联项目与模型获取
+
+| 项目 / 模型 | 说明 |
+| :--- | :--- |
+| [AX8860 llama.cpp Collection](https://huggingface.co/collections/AXERA-TECH/ax8860-llamacpp) | AX8860P 官方 llama.cpp 模型包与启动脚本合集 |
+| [Qwen3-ASR-1.7B-AX8860-llama.cpp](https://huggingface.co/AXERA-TECH/Qwen3-ASR-1.7B-AX8860-llama.cpp) | 本项目使用的实时语音识别模型（ASR） |
+| [Qwen3.6-35B-A3B-AX8860-llama.cpp](https://huggingface.co/AXERA-TECH/Qwen3.6-35B-A3B-AX8860-llama.cpp) | 本项目使用的 35B MoE 对话与工具调用大模型（支持 256K 上下文） |
+| [VoxCPM2-AX8860-llama.cpp](https://huggingface.co/AXERA-TECH/VoxCPM2-AX8860-llama.cpp) | 本项目使用的 48 kHz 流式语音合成与零样本音色克隆模型（TTS） |
+| [ax-meeting](https://github.com/AXERA-TECH/ax-meeting) | AX8860 全离线实时会议助手（Web 界面视觉与部署体系参考） |
+| [ax-model-manager](https://github.com/AXERA-TECH/ax-model-manager) | AX8860 板端模型启动与管理平台 |
+| [tempmon](https://github.com/AXERA-TECH/tempmon) | AX8860 板端 CPU / NPU / CMM / 温度实时监控服务 |
+| [VoxWeft.axera](https://github.com/BUG1989/VoxWeft.axera) | 端侧流式语音播放与 VoxCPM2 参考音色实践参考 |
+
+---
+
+## License 与致谢
+
+### License
+
+AX Voice Assistant 应用代码以 [MIT License](LICENSE) 发布。
+
+模型权重不随本仓库分发，请通过上方 Hugging Face 链接自行获取，并遵守各模型卡对应的 License 与使用条款。完整第三方组件与模型许可声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+### 致谢
+
+感谢以下优秀的开源项目、模型与社区贡献者：
+
+- [llama.cpp](https://github.com/ggml-org/llama.cpp)
+- [Qwen3 / Qwen3.6 / Qwen3-ASR](https://github.com/QwenLM/Qwen3)
+- [OpenBMB / VoxCPM2](https://huggingface.co/openbmb/VoxCPM2)
+- [Silero VAD](https://github.com/snakers4/silero-vad)
+- [FastAPI](https://github.com/fastapi/fastapi) / [Uvicorn](https://github.com/encode/uvicorn)
+- [PyTorch](https://github.com/pytorch/pytorch)
+- [ax-meeting](https://github.com/AXERA-TECH/ax-meeting) / [VoxWeft.axera](https://github.com/BUG1989/VoxWeft.axera)
+
+---
+
 ## 版本记录
 
+完整变更日志见 [CHANGELOG.md](CHANGELOG.md)。
+
+- **v0.2.1**：新增 GitHub Actions CI 自动检查与 Release 打包发布流水线、完善 `THIRD_PARTY_NOTICES.md`、`CHANGELOG.md`、License 与致谢以及 Hugging Face 模型获取路径，发布首个公开 Release 包。
 - **v0.2.0**：项目正式定名 `ax-voice-assistant`；Qwen3.6-35B-A3B 升级至完整 **256K 上下文 (`-c 262144`)**；打通 **长 TTS 流式语音输出**与全播放窗口打断保护；开启 VoxCPM2 `ref_text` 续写克隆 + 响度归一化参考音频加固音色一致性；通过真机 **100 轮日常生活 + 长 TTS 压力测试**（100/100 PASS）。
 - **v0.1.0**：完成 AX8860P 全离线实时语音助手首版（Silero VAD + Qwen3-ASR-1.7B + Qwen3.6-35B-A3B NVFP4 + VoxCPM2 双音色 + 智能家居沙盘 + 唤醒词/连续双模式 + 实时打断）。
