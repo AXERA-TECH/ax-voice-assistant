@@ -75,50 +75,53 @@ jobs:
       - name: Extract release notes from CHANGELOG.md
         run: |
           set -euo pipefail
-          version="$(tr -d '[:space:]' < VERSION)"
-          prev="$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)"
-          prev_version="${prev#v}"
-          notes="$(mktemp)"
-          awk -v v="$version" -v p="$prev_version" '
-            /^## \[/ {
-              if (p != "" && index($0, "## [" p "]") == 1) exit
-              if (index($0, "## [" v "]") == 1) found = 1
-            }
-            found { print }
-          ' CHANGELOG.md > "$notes"
-          if ! grep -q "## \[${version}\]" "$notes"; then
-            echo "::error::CHANGELOG.md has no entry for ${version}"
-            exit 1
-          fi
-          {
-            cat "$notes"
-            cat <<EOF
+          python - <<'PY'
+          import os, subprocess
+          from pathlib import Path
 
----
+          version = Path("VERSION").read_text(encoding="utf-8").strip()
+          tag = os.environ["GITHUB_REF_NAME"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          prev = subprocess.run(
+              ["git", "describe", "--tags", "--abbrev=0", f"{tag}^"],
+              capture_output=True, text=True, check=False,
+          ).stdout.strip()
+          prev_ver = prev.lstrip("v")
 
-### Pre-packaged AX8860P Models (Hugging Face)
+          lines = Path("CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+          section = []
+          found = False
+          for line in lines:
+              if line.startswith("## ["):
+                  if found:
+                      break
+                  if line.startswith(f"## [{version}]"):
+                      found = True
+              if found:
+                  section.append(line)
+          if not found:
+              raise SystemExit(f"::error::CHANGELOG.md has no entry for {version}")
 
-- **ASR**: https://huggingface.co/AXERA-TECH/Qwen3-ASR-1.7B-AX8860-llama.cpp
-- **LLM (256K)**: https://huggingface.co/AXERA-TECH/Qwen3.6-35B-A3B-AX8860-llama.cpp
-- **TTS**: https://huggingface.co/AXERA-TECH/VoxCPM2-AX8860-llama.cpp
+          body = "\n".join(section).rstrip() + "\n\n---\n\n"
+          body += "### Pre-packaged AX8860P Models (Hugging Face)\n\n"
+          body += "- **ASR**: https://huggingface.co/AXERA-TECH/Qwen3-ASR-1.7B-AX8860-llama.cpp\n"
+          body += "- **LLM (256K)**: https://huggingface.co/AXERA-TECH/Qwen3.6-35B-A3B-AX8860-llama.cpp\n"
+          body += "- **TTS**: https://huggingface.co/AXERA-TECH/VoxCPM2-AX8860-llama.cpp\n\n"
+          body += "### Quick Board Install\n\n"
+          body += "```bash\n"
+          body += f"tar -xzf ax-voice-assistant-{version}.tar.gz\n"
+          body += f"cd ax-voice-assistant-{version}\n"
+          body += "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt\n"
+          body += "bash deploy/install-board.sh\n"
+          body += "```\n\n"
+          if prev:
+              body += f"**Full Changelog**: https://github.com/{repo}/compare/{prev}...{tag}\n"
+          else:
+              body += f"**Commits**: https://github.com/{repo}/commits/{tag}\n"
 
-### Quick Board Install
-
-\`\`\`bash
-tar -xzf ax-voice-assistant-${version}.tar.gz
-cd ax-voice-assistant-${version}
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-bash deploy/install-board.sh
-\`\`\`
-
-EOF
-            if [ -n "$prev" ]; then
-              echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${prev}...${GITHUB_REF_NAME}"
-            else
-              echo "**Commits**: https://github.com/${GITHUB_REPOSITORY}/commits/${GITHUB_REF_NAME}"
-            fi
-          } > release-notes.md
-          cat release-notes.md
+          Path("release-notes.md").write_text(body, encoding="utf-8")
+          print(body)
+          PY
 
       - name: Publish GitHub Release
         env:
